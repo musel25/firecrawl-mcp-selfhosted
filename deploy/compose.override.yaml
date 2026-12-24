@@ -2,9 +2,9 @@ services:
   api:
     restart: unless-stopped
     environment:
-      SEARXNG_ENDPOINT: http://searxng:8080
+      SEARXNG_ENDPOINT: http://search-gateway:8080
     depends_on:
-      searxng:
+      search-gateway:
         condition: service_started
     ports: !override
       - "127.0.0.1:3002:3002"
@@ -27,6 +27,24 @@ services:
     profiles: [fdb]
   foundationdb-init:
     profiles: [fdb]
+  search-gateway:
+    image: node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+    restart: unless-stopped
+    user: node
+    read_only: true
+    networks: [backend]
+    depends_on: [searxng]
+    command: [node, /search.mjs]
+    environment:
+      BRAVE_SEARCH_API_KEY: ${BRAVE_SEARCH_API_KEY:-}
+    volumes:
+      - "${FIRECRAWL_DEPLOY_ROOT:?}/deploy/search.mjs:/search.mjs:ro"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 5m
+      timeout: 10s
+      retries: 2
+      start_period: 30s
   searxng:
     restart: unless-stopped
     image: ghcr.io/searxng/searxng:2026.12.23-83df62b08@sha256:12a3ae4fb007c08a874606c05d9ba6d1a54e071c7dd1774c7929b3a4e53c8464
