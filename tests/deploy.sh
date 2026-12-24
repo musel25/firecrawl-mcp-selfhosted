@@ -8,7 +8,9 @@ const fs = require("node:fs");
 const data = JSON.parse(fs.readFileSync(0, "utf8"));
 assert.equal(data.services.api.ports.length, 1);
 assert.equal(data.services.api.ports[0].host_ip, "127.0.0.1");
-assert.equal(data.services.api.environment.SEARXNG_ENDPOINT, "http://searxng:8080");
+assert.equal(data.services.api.environment.SEARXNG_ENDPOINT, "http://search-gateway:8080");
+assert.equal(data.services["search-gateway"].ports, undefined);
+assert.ok(data.services["search-gateway"].healthcheck);
 assert.ok(data.services.searxng);
 assert.equal(data.services.searxng.ports, undefined);
 for (const name of ["api", "redis", "rabbitmq", "nuq-postgres", "playwright-service", "searxng"]) {

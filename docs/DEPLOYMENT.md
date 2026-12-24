@@ -18,6 +18,14 @@ The script clones the exact Firecrawl tag into ignored `.upstream/firecrawl/`. I
 
 The API listens only on `127.0.0.1:3002` on the VPS. SearXNG runs inside the private Docker network and supplies search results. The optional FoundationDB services are disabled. PostgreSQL, Redis, and RabbitMQ use named Docker volumes. All active services restart after a VPS reboot. No automatic backup of these volumes is configured.
 
+## Search
+
+Firecrawl calls the internal search gateway. It coalesces identical requests and reuses up to 256 successful responses in memory for 30 minutes. Recreate the gateway to clear the cache. Use `!gh firecrawl` for repositories, `!papers transformer` for arXiv and Semantic Scholar, or `!docs fetch` for MDN and Stack Overflow. Other SearXNG shortcuts still work.
+
+General searches skip engines reporting failures for three minutes (30 for access denials, rate limits and CAPTCHAs). Docker checks an uncached broad query every five minutes and marks the gateway unhealthy after two failed checks. Check `docker ps` and `docker logs --tail 20 firecrawl-search-gateway-1`. The probe does not use Brave.
+
+Optional: set `BRAVE_SEARCH_API_KEY` in the private `.env` and recreate the gateway to send first-page general queries to Brave Search API when SearXNG fails or returns no hits. This may incur provider charges. Leave blank for local aggregation only. Recreate the gateway after changing its mounted code.
+
 ## Client setup
 
 Use the existing `my-vps` SSH alias from the local computer. This alias must authenticate without an interactive password prompt. These commands add the same private MCP bridge to both local clients:
