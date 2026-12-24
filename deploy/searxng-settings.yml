@@ -8,6 +8,10 @@ engines:
     disabled: false
   - name: duckduckgo
     disabled: true
+  - name: brave
+    disabled: true
+  - name: google cse
+    disabled: true
 search:
   formats:
     - html
